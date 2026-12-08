@@ -1,0 +1,10 @@
+schema: spec-driven
+context: |
+  Project: Fleet Cross-Platform Tic-Tac-Toe Canary (Sub-Bay 19A)
+  Targets: Static Offline HTML5/PWA Web Bundle + Android Native WebView APK (API 24-34)
+  CI Pipeline: GitHub Actions (.github/workflows/build-apk-and-web.yml) compiling signed/debug APK + running Node unit tests and OpenSpec strict validation.
+rules:
+  proposal:
+    - Keep scope strictly deterministic with zero third-party runtime CDN dependencies.
+  specs:
+    - Every requirement MUST include testable WHEN/THEN scenarios.

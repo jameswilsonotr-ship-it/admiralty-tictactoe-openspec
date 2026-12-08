@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Vesper Sub-Bay 19A | OpenSpec Tic-Tac-Toe</title>
+  <link rel="stylesheet" href="styles.css" />
+</head>
+<body>
+  <main class="shell">
+    <div class="badge">OpenSpec Canary 19A &bull; Web + Android APK</div>
+    <h1>Admiralty Tic-Tac-Toe</h1>
+    <div class="score-bar">
+      <div class="score-card"><span>Player X</span><strong id="sx">0</strong></div>
+      <div class="score-card"><span>Draws</span><strong id="sd">0</strong></div>
+      <div class="score-card"><span id="o-label">Minimax AI</span><strong id="so">0</strong></div>
+    </div>
+    <div class="controls">
+      <button id="btn-ai" class="ctrl active" type="button">vs Unbeatable AI</button>
+      <button id="btn-2p" class="ctrl" type="button">2-Player Pass</button>
+    </div>
+    <div id="status" class="status">Your move (X)</div>
+    <div id="board" class="board"></div>
+    <div class="controls">
+      <button id="btn-reset" class="ctrl" type="button">New Round</button>
+    </div>
+  </main>
+  <script src="game.js"></script>
+  <script>
+    (function () {
+      let vsAi = true;
+      let state = TicTacToeEngine.createState(vsAi);
+      const scores = { X: 0, O: 0, D: 0 };
+      const boardEl = document.getElementById("board");
+      const statusEl = document.getElementById("status");
+
+      function render() {
+        boardEl.innerHTML = "";
+        state.board.forEach((mark, idx) => {
+          const btn = document.createElement("button");
+          btn.type = "button";
+          btn.className = "cell" + (mark ? " " + mark.toLowerCase() : "") +
+            (state.winLine && state.winLine.includes(idx) ? " win" : "");
+          btn.textContent = mark || "";
+          btn.addEventListener("click", () => {
+            const prevStatus = state.status;
+            state = TicTacToeEngine.applyMove(state, idx);
+            if (prevStatus === "IN_PROGRESS" && state.status !== "IN_PROGRESS") {
+              if (state.status === "WIN_X") scores.X++;
+              else if (state.status === "WIN_O") scores.O++;
+              else if (state.status === "DRAW") scores.D++;
+            }
+            render();
+          });
+          boardEl.appendChild(btn);
+        });
+        document.getElementById("sx").textContent = scores.X;
+        document.getElementById("so").textContent = scores.O;
+        document.getElementById("sd").textContent = scores.D;
+        document.getElementById("o-label").textContent = vsAi ? "Minimax AI (O)" : "Player O";
+        if (state.status === "WIN_X") statusEl.textContent = "Player X wins!";
+        else if (state.status === "WIN_O") statusEl.textContent = vsAi ? "Minimax AI (O) wins!" : "Player O wins!";
+        else if (state.status === "DRAW") statusEl.textContent = "Draw game — deadlocked.";
+        else statusEl.textContent = "Turn: Player " + state.turn;
+      }
+
+      document.getElementById("btn-ai").addEventListener("click", () => {
+        vsAi = true;
+        document.getElementById("btn-ai").classList.add("active");
+        document.getElementById("btn-2p").classList.remove("active");
+        state = TicTacToeEngine.createState(true);
+        render();
+      });
+      document.getElementById("btn-2p").addEventListener("click", () => {
+        vsAi = false;
+        document.getElementById("btn-2p").classList.add("active");
+        document.getElementById("btn-ai").classList.remove("active");
+        state = TicTacToeEngine.createState(false);
+        render();
+      });
+      document.getElementById("btn-reset").addEventListener("click", () => {
+        state = TicTacToeEngine.createState(vsAi);
+        render();
+      });
+      render();
+    })();
+  </script>
+</body>
+</html>
